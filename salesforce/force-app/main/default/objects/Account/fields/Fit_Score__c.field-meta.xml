@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Fit_Score__c</fullName>
+    <label>Sponsorship Fit Score</label>
+    <description>1 (poor) to 5 (strong) fit with the property, from the AI research as approved by a reviewer.</description>
+    <type>Number</type>
+    <precision>1</precision>
+    <scale>0</scale>
+    <required>false</required>
+</CustomField>

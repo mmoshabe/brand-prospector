@@ -94,6 +94,7 @@ class Salesforce:
         return r.json() if r.content else None
 
     def find_account(self, name: str, website: str) -> str | None:
+        """Fallback match for records created before Website_Domain__c existed: same name or same website."""
         d = domain(website)
         q = f"SELECT Id FROM Account WHERE Name = '{soql_quote(name)}'"
         if d:
@@ -101,19 +102,49 @@ class Salesforce:
         recs = self._ok(self.http.get(f"{self.base}/query", params={"q": q + " LIMIT 1"}))["records"]
         return recs[0]["Id"] if recs else None
 
-    def sync(self, p: BrandProfile, property_name: str, reviewer: str) -> dict:
-        """Upsert the Account, then add a Task with the approved draft. Returns the record ids."""
+    def adopt_existing(self, name: str, website: str, d: str) -> bool:
+        """If no Account carries this domain yet but one matches by name or website, stamp the domain on it, so the
+        upsert below updates that record instead of creating a duplicate. Returns True if one was adopted."""
+        q = f"SELECT Id FROM Account WHERE Website_Domain__c = '{soql_quote(d)}' LIMIT 1"
+        if self._ok(self.http.get(f"{self.base}/query", params={"q": q}))["records"]:
+            return False
+        legacy = self.find_account(name, website)
+        if legacy:
+            self._ok(self.http.patch(f"{self.base}/sobjects/Account/{legacy}", json={"Website_Domain__c": d}))
+        return bool(legacy)
+
+    def sync(self, p: BrandProfile, property_name: str, reviewer: str, sources: list[str] | None = None) -> dict:
+        """Account + Opportunity in one all-or-nothing composite request, both upserted on external IDs; a follow-up
+        Task with the approved draft only when the Opportunity is new. Returns the record ids."""
+        d = domain(p.website)
+        if not d:
+            raise ValueError(f"{p.brand}: no website, so no domain to match on; add it before syncing")
+        adopted = self.adopt_existing(p.brand, p.website, d)
+        key = f"{d}--{re.sub(r'[^a-z0-9]+', '-', property_name.lower()).strip('-')}"
         description = (f"{p.summary}\n\nFit for {property_name}: {p.fit_score}/5. {p.fit_rationale}\n"
-                       f"Approach: {p.suggested_contact_role}. Researched with AI, reviewed by {reviewer}.")[:32000]
-        fields = {"Name": p.brand, "Website": p.website, "Industry": p.industry[:40], "Description": description}
-        acc = self.find_account(p.brand, p.website)
-        created = acc is None
-        if created:
-            acc = self._ok(self.http.post(f"{self.base}/sobjects/Account", json=fields))["id"]
-        else:
-            self._ok(self.http.patch(f"{self.base}/sobjects/Account/{acc}", json={k: v for k, v in fields.items() if k != "Name"}))
-        task = self._ok(self.http.post(f"{self.base}/sobjects/Task", json={
-            "WhatId": acc, "Subject": f"Send sponsorship intro: {property_name}"[:255], "Status": "Not Started",
-            "Priority": "Normal", "ActivityDate": (date.today() + timedelta(days=3)).isoformat(),
-            "Description": f"Subject: {p.outreach.subject}\n\n{p.outreach.body}\n\nSources: " + ", ".join(p.outreach.facts_used)}))["id"]
-        return {"account_id": acc, "account_created": created, "task_id": task}
+                       f"Approach: {p.suggested_contact_role}.")[:32000]
+        account = {"Name": p.brand, "Website": p.website, "Industry": p.industry[:40], "Description": description,
+                   "Fit_Score__c": p.fit_score, "Research_Status__c": "Approved", "Reviewed_By__c": reviewer[:80],
+                   "Last_Researched__c": date.today().isoformat(),
+                   "Research_Sources__c": "\n".join(sources or sorted({s.source_url for s in p.sponsorships}))[:32000]}
+        opportunity = {"Name": f"{p.brand} - {property_name}"[:120], "AccountId": "@{acc.id}", "StageName": "Prospecting",
+                       "CloseDate": (date.today() + timedelta(days=90)).isoformat(), "Property__c": property_name[:120],
+                       "Description": p.fit_rationale[:32000]}
+        v = self.base
+        result = self._ok(self.http.post(f"{v}/composite", json={"allOrNone": True, "compositeRequest": [
+            {"method": "PATCH", "url": f"{v}/sobjects/Account/Website_Domain__c/{d}", "referenceId": "acc", "body": account},
+            {"method": "PATCH", "url": f"{v}/sobjects/Opportunity/Prospector_Key__c/{key}", "referenceId": "opp", "body": opportunity},
+        ]}))
+        by_ref = {r["referenceId"]: r for r in result["compositeResponse"]}
+        for ref, r in by_ref.items():
+            if r["httpStatusCode"] >= 400:
+                raise RuntimeError(f"Salesforce rejected the {ref} write: {json.dumps(r['body'])[:300]}")
+        acc, opp = by_ref["acc"]["body"], by_ref["opp"]["body"]
+        task_id = None
+        if opp.get("created"):
+            task_id = self._ok(self.http.post(f"{v}/sobjects/Task", json={
+                "WhatId": opp["id"], "Subject": f"Send sponsorship intro: {property_name}"[:255], "Status": "Not Started",
+                "Priority": "Normal", "ActivityDate": (date.today() + timedelta(days=3)).isoformat(),
+                "Description": f"Subject: {p.outreach.subject}\n\n{p.outreach.body}\n\nSources: " + ", ".join(p.outreach.facts_used)}))["id"]
+        return {"account_id": acc["id"], "account_created": bool(acc.get("created")) and not adopted, "adopted_existing": adopted,
+                "opportunity_id": opp["id"], "opportunity_created": bool(opp.get("created")), "task_id": task_id}

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Partnership_Tier__c</fullName>
+    <label>Partnership Tier</label>
+    <description>The asset package being discussed.</description>
+    <type>Picklist</type>
+    <required>false</required>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value><fullName>Naming Rights</fullName><default>false</default><label>Naming Rights</label></value>
+            <value><fullName>Founding Partner - Hospitality</fullName><default>false</default><label>Founding Partner - Hospitality</label></value>
+            <value><fullName>Founding Partner - Technology</fullName><default>false</default><label>Founding Partner - Technology</label></value>
+            <value><fullName>Founding Partner - Mobility</fullName><default>false</default><label>Founding Partner - Mobility</label></value>
+            <value><fullName>Community Programme</fullName><default>false</default><label>Community Programme</label></value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

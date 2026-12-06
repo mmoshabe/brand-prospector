@@ -126,11 +126,14 @@ def cmd_sync(a) -> int:
     rec = load(a.brand)
     if rec["status"] not in ("approved", "synced"):
         raise SystemExit("Only approved profiles go to Salesforce. Run `prospect approve` first.")
-    ids = Salesforce(connect()).sync(BrandProfile(**rec["profile"]), rec["property"], rec["approved_by"])
+    ids = Salesforce(connect()).sync(BrandProfile(**rec["profile"]), rec["property"], rec["approved_by"], rec.get("sources"))
     rec.update(status="synced", synced_at=now(), salesforce=ids)
     save(rec)
     log("synced", brand=rec["brand"], **ids)
-    print(f"Salesforce: Account {ids['account_id']} ({'created' if ids['account_created'] else 'updated, no duplicate'}), Task {ids['task_id']}")
+    acct = "created" if ids["account_created"] else ("existing record adopted" if ids["adopted_existing"] else "updated, no duplicate")
+    print(f"Salesforce: Account {ids['account_id']} ({acct}); Opportunity {ids['opportunity_id']} "
+          f"({'created at Prospecting' if ids['opportunity_created'] else 'updated'}); "
+          + (f"follow-up Task {ids['task_id']}" if ids["task_id"] else "no new Task (opportunity already had one)"))
     return 0
 
 

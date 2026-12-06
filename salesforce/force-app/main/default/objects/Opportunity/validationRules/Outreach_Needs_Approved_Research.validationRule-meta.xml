@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Outreach_Needs_Approved_Research</fullName>
+    <active>true</active>
+    <description>AI-researched opportunities (Property set) can't move past Prospecting until a person has approved the brand research.</description>
+    <errorConditionFormula>AND(
+  NOT(ISBLANK(Property__c)),
+  NOT(ISPICKVAL(StageName, "Prospecting")),
+  NOT(ISPICKVAL(StageName, "Closed Lost")),
+  NOT(ISPICKVAL(Account.Research_Status__c, "Approved"))
+)</errorConditionFormula>
+    <errorDisplayField>StageName</errorDisplayField>
+    <errorMessage>This brand's research hasn't been approved yet. Review and approve it before moving past Prospecting.</errorMessage>
+</ValidationRule>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Reviewed_By__c</fullName>
+    <label>Research Reviewed By</label>
+    <description>The person who approved the AI research and outreach draft.</description>
+    <type>Text</type>
+    <length>80</length>
+    <required>false</required>
+</CustomField>

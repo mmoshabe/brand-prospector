@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Research_Status__c</fullName>
+    <label>Research Status</label>
+    <description>Where the brand's AI research stands. Only Approved research can move an opportunity past Prospecting.</description>
+    <type>Picklist</type>
+    <required>false</required>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value><fullName>Researched</fullName><default>false</default><label>Researched</label></value>
+            <value><fullName>Needs Fix</fullName><default>false</default><label>Needs Fix</label></value>
+            <value><fullName>Approved</fullName><default>false</default><label>Approved</label></value>
+            <value><fullName>Not a Fit</fullName><default>false</default><label>Not a Fit</label></value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

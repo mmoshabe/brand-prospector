@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Approved_Research_Needs_Reviewer</fullName>
+    <active>true</active>
+    <description>An approval must say who approved it: the human-in-the-loop is recorded, not assumed.</description>
+    <errorConditionFormula>AND(ISPICKVAL(Research_Status__c, "Approved"), ISBLANK(Reviewed_By__c))</errorConditionFormula>
+    <errorDisplayField>Reviewed_By__c</errorDisplayField>
+    <errorMessage>Approved research must name the reviewer who approved it.</errorMessage>
+</ValidationRule>

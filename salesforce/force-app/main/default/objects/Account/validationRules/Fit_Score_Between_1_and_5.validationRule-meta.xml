@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Fit_Score_Between_1_and_5</fullName>
+    <active>true</active>
+    <description>Keeps fit scores comparable across brands and reviewers.</description>
+    <errorConditionFormula>AND(NOT(ISBLANK(Fit_Score__c)), OR(Fit_Score__c &lt; 1, Fit_Score__c &gt; 5))</errorConditionFormula>
+    <errorDisplayField>Fit_Score__c</errorDisplayField>
+    <errorMessage>Fit score must be between 1 and 5.</errorMessage>
+</ValidationRule>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Website_Domain__c</fullName>
+    <label>Website Domain</label>
+    <description>The brand's web domain (e.g. capitecbank.co.za). Unique external ID: integrations upsert on it, so the same brand can never be created twice.</description>
+    <type>Text</type>
+    <length>255</length>
+    <externalId>true</externalId>
+    <unique>true</unique>
+    <caseSensitive>false</caseSensitive>
+    <required>false</required>
+</CustomField>

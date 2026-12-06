@@ -98,19 +98,25 @@ def test_conflict_with_high_fit_needs_explaining():
     assert any("conflict" in x for x in qa_mod.check(p, notes_research(), BRIEF).problems)
 
 
-def fake_salesforce(existing=None):
+def fake_salesforce(by_domain=None, legacy=None, opp_exists=False):
     seen = []
 
     def handler(req: httpx.Request):
-        seen.append((req.method, req.url.path, req.url.params.get("q"), json.loads(req.content) if req.content else None))
+        body = json.loads(req.content) if req.content else None
+        seen.append((req.method, req.url.path, req.url.params.get("q"), body))
         if req.url.path == "/services/data/":
             return httpx.Response(200, json=[{"version": "61.0", "url": "/services/data/v61.0"}, {"version": "66.0", "url": "/services/data/v66.0"}])
         if req.url.path.endswith("/query"):
-            return httpx.Response(200, json={"records": [{"Id": existing}] if existing else []})
-        if req.method == "POST" and req.url.path.endswith("/Account"):
-            return httpx.Response(201, json={"id": "001NEW"})
-        if req.method == "PATCH":
+            q = req.url.params["q"]
+            hit = by_domain if "Website_Domain__c =" in q else legacy
+            return httpx.Response(200, json={"records": [{"Id": hit}] if hit else []})
+        if req.method == "PATCH" and "/sobjects/Account/" in req.url.path:
             return httpx.Response(204)
+        if req.url.path.endswith("/composite"):
+            acc_new = not (by_domain or legacy)
+            return httpx.Response(200, json={"compositeResponse": [
+                {"referenceId": "acc", "httpStatusCode": 201 if acc_new else 200, "body": {"id": by_domain or legacy or "001NEW", "created": acc_new}},
+                {"referenceId": "opp", "httpStatusCode": 200 if opp_exists else 201, "body": {"id": "006OPP", "created": not opp_exists}}]})
         if req.url.path.endswith("/Task"):
             return httpx.Response(201, json={"id": "00TNEW"})
         return httpx.Response(404, json=[{"message": "unexpected"}])
@@ -118,22 +124,42 @@ def fake_salesforce(existing=None):
     return Salesforce(Org("https://example.my.salesforce.com", "tok"), transport=httpx.MockTransport(handler)), seen
 
 
-def test_new_brand_creates_account_and_task_on_latest_api_version():
+def test_new_brand_upserts_account_and_opportunity_in_one_composite_call():
     sf, seen = fake_salesforce()
-    ids = sf.sync(good_profile(), "Durban Coastal Arena", "Mosh")
-    assert ids == {"account_id": "001NEW", "account_created": True, "task_id": "00TNEW"}
-    assert all(p.startswith("/services/data/v66.0") for _, p, _, _ in seen[1:])
+    ids = sf.sync(good_profile(), "Durban Coastal Arena", "Mosh", [URL_A])
+    assert ids["account_created"] and ids["opportunity_created"] and ids["task_id"] == "00TNEW"
+    assert all(p.startswith("/services/data/v66.0") for _, p, _, _ in seen[1:])  # newest API version
+    comp = next(b for m, p, _, b in seen if p.endswith("/composite"))
+    acc, opp = comp["compositeRequest"]
+    assert comp["allOrNone"] and acc["url"].endswith("/Account/Website_Domain__c/brand.example.com")
+    assert acc["body"]["Research_Status__c"] == "Approved" and acc["body"]["Reviewed_By__c"] == "Mosh"
+    assert opp["url"].endswith("/Opportunity/Prospector_Key__c/brand.example.com--durban-coastal-arena")
+    assert opp["body"]["AccountId"] == "@{acc.id}" and opp["body"]["StageName"] == "Prospecting"
     task = next(b for m, p, _, b in seen if p.endswith("/Task"))
-    assert task["WhatId"] == "001NEW" and "Acme Bank" in task["Description"] and URL_A in task["Description"]
+    assert task["WhatId"] == "006OPP" and URL_A in task["Description"]
 
 
-def test_existing_brand_is_updated_not_duplicated_and_soql_is_escaped():
-    sf, seen = fake_salesforce(existing="001OLD")
+def test_resync_updates_and_adds_no_second_task():
+    sf, seen = fake_salesforce(by_domain="001OLD", opp_exists=True)
+    ids = sf.sync(good_profile(), "Durban Coastal Arena", "Mosh")
+    assert ids["account_id"] == "001OLD" and not ids["account_created"] and not ids["opportunity_created"] and ids["task_id"] is None
+    assert not any(p.endswith("/Task") for _, p, _, _ in seen)
+
+
+def test_record_created_before_the_domain_field_is_adopted_not_duplicated():
+    sf, seen = fake_salesforce(legacy="001LEGACY")
     ids = sf.sync(good_profile(brand="O'Brien & Co"), "Arena", "Mosh")
-    assert ids["account_id"] == "001OLD" and not ids["account_created"]
-    assert not any(m == "POST" and p.endswith("/Account") for m, p, _, _ in seen)
-    q = next(q for _, p, q, _ in seen if p.endswith("/query"))
-    assert "O\\'Brien" in q and "brand.example.com" in q
+    assert ids["adopted_existing"] and ids["account_id"] == "001LEGACY" and not ids["account_created"]
+    stamp = next(b for m, p, _, b in seen if m == "PATCH" and p.endswith("/Account/001LEGACY"))
+    assert stamp == {"Website_Domain__c": "brand.example.com"}
+    q = next(q for _, p, q, _ in seen if p.endswith("/query") and "Name =" in (q or ""))
+    assert "O\\'Brien" in q  # SOQL-escaped
+
+
+def test_brand_without_a_website_is_refused():
+    sf, _ = fake_salesforce()
+    with pytest.raises(ValueError, match="no website"):
+        sf.sync(good_profile(website=""), "Arena", "Mosh")
 
 
 def test_unapproved_or_failed_drafts_cannot_reach_salesforce(tmp_path, monkeypatch):

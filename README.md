@@ -28,16 +28,24 @@ brand list ──► Claude + web search ──► research notes, every fact wi
 - **Plain Salesforce.** Standard Account and Task objects through the REST API, found by name or website domain
   before creating, so it works in a fresh org and never creates duplicates.
 
+## Salesforce
+
+The org setup is in [`salesforce/`](salesforce/README.md) as deployable source: custom fields, unique external IDs
+for duplicate-proof upserts, validation rules that enforce the human approval inside Salesforce, a Flow that hands
+proposals to the valuation team, a least-privilege permission set, and a pipeline report. The sync writes the Account
+and Opportunity in one all-or-nothing composite request.
+
 ## Running it
 
 ```bash
 uv sync
 cp .env.example .env                         # ANTHROPIC_API_KEY; optional CLAUDE_MODEL
-uv run pytest                                # 9 offline tests: research loop, checks, approval gate, Salesforce writes
+uv run pytest                                # 12 offline tests: research loop, checks, approval gate, Salesforce writes
 uv run prospect research "Brand A" "Brand B" --property properties/durban-coastal-arena.yaml
 uv run prospect review brand-a
 uv run prospect approve brand-a --reviewer "Your Name"
 sf org login web --alias prospector          # once; then SF_TARGET_ORG=prospector in .env
+(cd salesforce && sf project deploy start --target-org prospector --source-dir force-app)
 uv run prospect sync brand-a
 uv run prospect report
 ```
