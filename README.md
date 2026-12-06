@@ -8,7 +8,7 @@ and keeps a person in charge of everything that leaves the building.
 brand list ──► Claude + web search ──► research notes, every fact with its URL
            ──► Claude (structured output) ──► brand profile + outreach draft
            ──► checks in code ──► ready_for_review | needs_fix (with reasons)
-           ──► a person approves ──► Salesforce: Account (found or created, never duplicated) + follow-up Task
+           ──► a person approves ──► Salesforce: Account + Opportunity (upserted, never duplicated) + follow-up Task
            ──► run log ──► report: pass rate, common problems, cost per brand, approvals, syncs
 ```
 
@@ -25,8 +25,8 @@ brand list ──► Claude + web search ──► research notes, every fact wi
   personal data is collected, which keeps the tool clear of POPIA and GDPR questions about scraped contacts.
 - **Monitoring is built in.** Every run is logged; `prospect report` shows how often drafts pass first time and which
   problems recur, which is how you know whether a prompt change helped.
-- **Plain Salesforce.** Standard Account and Task objects through the REST API, found by name or website domain
-  before creating, so it works in a fresh org and never creates duplicates.
+- **Standard Salesforce objects.** Accounts, Opportunities and Tasks, upserted on unique external IDs, so the sync
+  can run any number of times without creating duplicates.
 
 ## Salesforce
 
