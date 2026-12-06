@@ -2,13 +2,16 @@
 duplicated) and one follow-up Task holding the reviewed outreach draft. Standard objects and fields only, so it
 works in a fresh Developer Edition org without customisation.
 
-Credentials: SF_INSTANCE_URL + SF_ACCESS_TOKEN, or SF_TARGET_ORG naming an org logged in with the Salesforce CLI
-(`sf org login web --alias prospector`), whose short-lived token is read with `sf org display`.
+Credentials: SF_INSTANCE_URL + SF_ACCESS_TOKEN (any OAuth integration), or SF_TARGET_ORG naming an org logged in
+with the Salesforce CLI (`sf org login web --alias prospector`). Current CLI versions no longer hand out a usable
+access token, so with SF_TARGET_ORG every request goes through `sf api request rest`, which signs it with the CLI's
+own login. The client code is the same either way: only the transport changes.
 """
 
 from __future__ import annotations
 
 import json
+import re
 import os
 import subprocess
 from dataclasses import dataclass
@@ -24,6 +27,35 @@ from .research import BrandProfile
 class Org:
     instance_url: str
     token: str
+    transport: httpx.BaseTransport | None = None
+
+
+class SfCliTransport(httpx.BaseTransport):
+    """Sends each request through `sf api request rest`, so the Salesforce CLI's login signs it."""
+
+    def __init__(self, alias: str):
+        self.alias = alias
+
+    def handle_request(self, request: httpx.Request) -> httpx.Response:
+        path = request.url.raw_path.decode()
+        cmd = ["sf", "api", "request", "rest", path, "--target-org", self.alias, "--method", request.method, "--include",
+               "--header", "Content-Type: application/json"]
+        if request.content:
+            cmd += ["--body", "-"]
+        elif request.method == "DELETE":  # the CLI refuses a DELETE without a body; Salesforce ignores this one
+            cmd += ["--body", "{}"]
+        r = subprocess.run(cmd, input=request.content.decode() if request.content else None, capture_output=True, text=True)
+        # Output: "HTTP/1.1 200", then "name: value" header lines, then the body (no blank line between them)
+        lines = r.stdout.replace("\r\n", "\n").split("\n")
+        try:
+            status = int(lines[0].split()[1])
+        except (IndexError, ValueError):
+            raise RuntimeError(f"Salesforce CLI request failed: {(r.stderr or r.stdout)[:300]}")
+        i = 1
+        while i < len(lines) and re.match(r"^[A-Za-z0-9-]+: ", lines[i]):
+            i += 1
+        body = "\n".join(lines[i:]).strip()
+        return httpx.Response(status, content=body.encode(), request=request)
 
 
 def connect() -> Org:
@@ -34,9 +66,9 @@ def connect() -> Org:
         raise SystemExit("Set SF_TARGET_ORG (after `sf org login web --alias <name>`) or SF_INSTANCE_URL + SF_ACCESS_TOKEN")
     r = subprocess.run(["sf", "org", "display", "--target-org", alias, "--json"], capture_output=True, text=True)
     res = json.loads(r.stdout or "{}").get("result") or {}
-    if not res.get("accessToken"):
+    if res.get("connectedStatus") != "Connected":
         raise SystemExit(f"Salesforce CLI has no session for '{alias}': run `sf org login web --alias {alias}`")
-    return Org(res["instanceUrl"].rstrip("/"), res["accessToken"])
+    return Org(res["instanceUrl"].rstrip("/"), "", SfCliTransport(alias))
 
 
 def domain(url: str) -> str:
@@ -50,8 +82,8 @@ def soql_quote(s: str) -> str:
 
 class Salesforce:
     def __init__(self, org: Org, transport: httpx.BaseTransport | None = None):
-        self.http = httpx.Client(base_url=org.instance_url, transport=transport, timeout=30,
-                                 headers={"Authorization": f"Bearer {org.token}"})
+        self.http = httpx.Client(base_url=org.instance_url, transport=transport or org.transport, timeout=60,
+                                 headers={"Authorization": f"Bearer {org.token}"} if org.token else {})
         versions = self._ok(self.http.get("/services/data/"))
         self.base = max(versions, key=lambda v: float(v["version"]))["url"]
 
