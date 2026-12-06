@@ -148,3 +148,12 @@ def test_unapproved_or_failed_drafts_cannot_reach_salesforce(tmp_path, monkeypat
         cli.cmd_approve(NS(brand="Acme Bank", reviewer="Mosh", override=""))
     cli.cmd_approve(NS(brand="Acme Bank", reviewer="Mosh", override="checked the source by hand"))
     assert cli.load("Acme Bank")["status"] == "approved"
+
+
+def test_profiles_are_found_by_the_name_researched_or_a_prefix(tmp_path, monkeypatch):
+    from brand_prospector import cli
+    monkeypatch.setattr(cli, "PROFILES", tmp_path)
+    cli.save({"key": "Capitec Bank", "brand": "Capitec Bank (Capitec Limited)", "status": "ready_for_review"})
+    assert cli.load("Capitec Bank")["brand"].startswith("Capitec") and cli.load("capitec")["key"] == "Capitec Bank"
+    with pytest.raises(SystemExit, match="Profiles: capitec-bank"):
+        cli.load("toyota")

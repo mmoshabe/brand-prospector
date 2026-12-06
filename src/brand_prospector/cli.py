@@ -41,15 +41,20 @@ def log(event: str, **kw) -> None:
 
 
 def load(s: str) -> dict:
+    """Find a profile by the name it was researched under; a unique prefix ("capitec") is enough."""
     p = PROFILES / f"{slug(s)}.json"
     if not p.exists():
-        raise SystemExit(f"No profile '{slug(s)}'. Run `prospect research` first.")
+        matches = sorted(PROFILES.glob(f"{slug(s)}*.json"))
+        if len(matches) != 1:
+            names = ", ".join(m.stem for m in sorted(PROFILES.glob("*.json"))) or "none yet"
+            raise SystemExit(f"No single profile matches '{slug(s)}'. Profiles: {names}")
+        p = matches[0]
     return json.loads(p.read_text())
 
 
 def save(rec: dict) -> None:
     PROFILES.mkdir(parents=True, exist_ok=True)
-    (PROFILES / f"{slug(rec['brand'])}.json").write_text(json.dumps(rec, indent=2))
+    (PROFILES / f"{slug(rec.get('key') or rec['brand'])}.json").write_text(json.dumps(rec, indent=2))
 
 
 def brief_text(path: str) -> tuple[str, str]:
@@ -86,7 +91,7 @@ def cmd_research(a) -> int:
         qa = check(profile, r, brief) if profile else None
         problems = qa.problems if qa else [problem]
         status = "ready_for_review" if profile and not problems else "needs_fix"
-        rec = {"brand": profile.brand if profile else brand, "property": name, "status": status, "model": MODEL,
+        rec = {"key": brand, "brand": profile.brand if profile else brand, "property": name, "status": status, "model": MODEL,
                "researched_at": now(), "cost_usd": r.cost(), "searches": r.searches, "sources": sorted(r.urls),
                "profile": profile.model_dump() if profile else None,
                "qa": {"problems": problems, "warnings": qa.warnings if qa else []}}
