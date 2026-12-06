@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <label>Research Request</label>
+    <pluralLabel>Research Requests</pluralLabel>
+    <description>A queue of brand-research jobs: created from an Account by a salesperson (screen flow), picked up by the AI research worker, returned for human review.</description>
+    <nameField>
+        <displayFormat>RR-{0000}</displayFormat>
+        <label>Request Number</label>
+        <type>AutoNumber</type>
+    </nameField>
+    <deploymentStatus>Deployed</deploymentStatus>
+    <sharingModel>ReadWrite</sharingModel>
+    <enableActivities>true</enableActivities>
+    <enableHistory>true</enableHistory>
+    <enableReports>true</enableReports>
+    <enableSearch>true</enableSearch>
+    <enableFeeds>false</enableFeeds>
+</CustomObject>

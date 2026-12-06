@@ -183,3 +183,67 @@ def test_profiles_are_found_by_the_name_researched_or_a_prefix(tmp_path, monkeyp
     assert cli.load("Capitec Bank")["brand"].startswith("Capitec") and cli.load("capitec")["key"] == "Capitec Bank"
     with pytest.raises(SystemExit, match="Profiles: capitec-bank"):
         cli.load("toyota")
+
+
+def fake_queue(requests):
+    seen = []
+
+    def handler(req: httpx.Request):
+        body = json.loads(req.content) if req.content else None
+        seen.append((req.method, req.url.path, body))
+        if req.url.path == "/services/data/":
+            return httpx.Response(200, json=[{"version": "66.0", "url": "/services/data/v66.0"}])
+        if req.url.path.endswith("/query"):
+            return httpx.Response(200, json={"records": requests})
+        if req.method == "PATCH":
+            return httpx.Response(204)
+        if req.url.path.endswith("/Task"):
+            return httpx.Response(201, json={"id": "00TREV"})
+        return httpx.Response(404, json=[{"message": "unexpected"}])
+
+    return Salesforce(Org("https://example.my.salesforce.com", "tok"), transport=httpx.MockTransport(handler)), seen
+
+
+def queued(brand="Acme Bank", prop="Durban Coastal Arena"):
+    return {"Id": "a00REQ", "Name": "RR-0001", "Brand__c": brand, "Property__c": prop, "Account__c": "001ACC", "CreatedById": "005USR"}
+
+
+def test_worker_reuses_recent_research_at_no_cost(tmp_path, monkeypatch):
+    from brand_prospector import cli, worker
+    monkeypatch.setattr(cli, "PROFILES", tmp_path)
+    monkeypatch.setattr(cli, "LOG", tmp_path / "log.jsonl")
+    cli.save({"key": "Acme Bank", "brand": "Acme Bank", "property": "Durban Coastal Arena", "status": "ready_for_review",
+              "researched_at": cli.now(), "cost_usd": 0.6, "sources": [URL_A], "profile": good_profile().model_dump(),
+              "qa": {"problems": [], "warnings": []}})
+    sf, seen = fake_queue([queued()])
+    called = []
+    out = worker.run_once(sf, research=lambda *a: called.append(a))
+    assert out == [{"request": "RR-0001", "brand": "Acme Bank", "reused": True, "status": "Ready for Review", "cost_usd": 0.0}]
+    assert not called  # no paid research
+    patches = [b for m, p, b in seen if m == "PATCH"]
+    assert patches[0] == {"Status__c": "In Progress"}  # claimed first
+    assert patches[1]["Status__c"] == "Ready for Review" and "Draft email (not sent)" in patches[1]["Result__c"]
+    assert patches[2]["Research_Status__c"] == "Researched"  # the account needs a fresh human approval
+    task = next(b for m, p, b in seen if p.endswith("/Task"))
+    assert task["OwnerId"] == "005USR" and task["WhatId"] == "001ACC"
+
+
+def test_worker_marks_failures_instead_of_leaving_requests_stuck(tmp_path, monkeypatch):
+    from brand_prospector import cli, worker
+    monkeypatch.setattr(cli, "PROFILES", tmp_path)
+    monkeypatch.setattr(cli, "LOG", tmp_path / "log.jsonl")
+    sf, seen = fake_queue([queued(prop="Unknown Stadium")])
+    out = worker.run_once(sf, research=lambda *a: pytest.fail("must not research without a property brief"))
+    assert out[0]["status"] == "Failed" and "No brief" in out[0]["error"]
+    assert [b for m, p, b in seen if m == "PATCH"][-1]["Status__c"] == "Failed"
+
+
+def test_worker_handles_profiles_already_approved_or_synced(tmp_path, monkeypatch):
+    from brand_prospector import cli, worker
+    monkeypatch.setattr(cli, "PROFILES", tmp_path)
+    monkeypatch.setattr(cli, "LOG", tmp_path / "log.jsonl")
+    cli.save({"key": "Acme Bank", "brand": "Acme Bank", "property": "Durban Coastal Arena", "status": "synced",
+              "researched_at": cli.now(), "cost_usd": 0.6, "sources": [], "profile": good_profile().model_dump(),
+              "qa": {"problems": [], "warnings": []}})
+    sf, _ = fake_queue([queued()])
+    assert worker.run_once(sf, research=lambda *a: None)[0]["status"] == "Ready for Review"

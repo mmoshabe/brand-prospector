@@ -5,6 +5,7 @@
     prospect approve brand-a --reviewer "Your Name"      # only drafts that passed the checks
     prospect sync brand-a                                 # approved drafts only: Account + follow-up Task
     prospect report                                       # pass rate, common problems, cost, approvals, syncs
+    prospect worker                                       # process Research Requests queued from Salesforce
 """
 
 from __future__ import annotations
@@ -79,28 +80,46 @@ def show(rec: dict) -> None:
         print(f"  check: {x}")
 
 
-def cmd_research(a) -> int:
+def research_one(brand: str, name: str, brief: str) -> dict:
+    """Research, structure and check one brand; save the profile and log the run. Shared by the CLI and the worker."""
     from .qa import check
     from .research import MODEL, research, structure
 
+    r = research(brand, brief)
+    profile, problem = (None, "research declined") if r.refused else structure(r, brief)
+    qa = check(profile, r, brief) if profile else None
+    problems = qa.problems if qa else [problem]
+    status = "ready_for_review" if profile and not problems else "needs_fix"
+    rec = {"key": brand, "brand": profile.brand if profile else brand, "property": name, "status": status, "model": MODEL,
+           "researched_at": now(), "cost_usd": r.cost(), "searches": r.searches, "sources": sorted(r.urls),
+           "profile": profile.model_dump() if profile else None,
+           "qa": {"problems": problems, "warnings": qa.warnings if qa else []}}
+    save(rec)
+    log("researched", brand=rec["brand"], status=status, problems=problems, cost_usd=rec["cost_usd"],
+        searches=r.searches, fit=profile.fit_score if profile else None)
+    return rec
+
+
+def cmd_research(a) -> int:
     name, brief = brief_text(a.property)
     worst = 0
     for brand in a.brands:
-        r = research(brand, brief)
-        profile, problem = (None, "research declined") if r.refused else structure(r, brief)
-        qa = check(profile, r, brief) if profile else None
-        problems = qa.problems if qa else [problem]
-        status = "ready_for_review" if profile and not problems else "needs_fix"
-        rec = {"key": brand, "brand": profile.brand if profile else brand, "property": name, "status": status, "model": MODEL,
-               "researched_at": now(), "cost_usd": r.cost(), "searches": r.searches, "sources": sorted(r.urls),
-               "profile": profile.model_dump() if profile else None,
-               "qa": {"problems": problems, "warnings": qa.warnings if qa else []}}
-        save(rec)
-        log("researched", brand=rec["brand"], status=status, problems=problems, cost_usd=rec["cost_usd"],
-            searches=r.searches, fit=profile.fit_score if profile else None)
+        rec = research_one(brand, name, brief)
         show(rec)
-        worst = max(worst, status == "needs_fix")
+        worst = max(worst, rec["status"] == "needs_fix")
     return worst
+
+
+def cmd_worker(a) -> int:
+    from .salesforce import Salesforce, connect
+    from .worker import run_once
+
+    done = run_once(Salesforce(connect()), reuse_days=a.reuse_days, max_requests=a.max)
+    for d in done:
+        print(f"{d['request']}: {d['brand']} -> {d['status']}" + (" (reused recent research, $0)" if d.get("reused") else f" (${d.get('cost_usd', 0)})"))
+    if not done:
+        print("No new research requests.")
+    return 0
 
 
 def cmd_review(a) -> int:
@@ -171,8 +190,11 @@ def main() -> int:
     ap_.add_argument("--reviewer", required=True)
     ap_.add_argument("--override", default="", help="reason, to approve a draft that failed a check")
     sub.add_parser("report")
+    w = sub.add_parser("worker", help="process Research Requests queued in Salesforce")
+    w.add_argument("--reuse-days", type=int, default=30, help="reuse a profile researched this recently (no cost)")
+    w.add_argument("--max", type=int, default=5, help="most requests to process in one run (cost control)")
     a = ap.parse_args()
-    return {"research": cmd_research, "review": cmd_review, "approve": cmd_approve, "sync": cmd_sync, "report": cmd_report}[a.cmd](a)
+    return {"research": cmd_research, "review": cmd_review, "approve": cmd_approve, "sync": cmd_sync, "report": cmd_report, "worker": cmd_worker}[a.cmd](a)
 
 
 if __name__ == "__main__":

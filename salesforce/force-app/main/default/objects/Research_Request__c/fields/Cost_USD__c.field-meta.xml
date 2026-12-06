@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Cost_USD__c</fullName><label>AI Cost (USD)</label><type>Currency</type><precision>8</precision><scale>4</scale><required>false</required>
+    <description>What the research cost; 0 when recent research was reused.</description>
+</CustomField>

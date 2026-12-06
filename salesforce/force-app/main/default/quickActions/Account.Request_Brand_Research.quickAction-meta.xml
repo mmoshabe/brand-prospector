@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<QuickAction xmlns="http://soap.sforce.com/2006/04/metadata">
+    <label>Request Brand Research</label>
+    <description>Queue AI research on this brand for a property; results come back here for review.</description>
+    <flowDefinition>Request_Brand_Research</flowDefinition>
+    <optionsCreateFeedItem>false</optionsCreateFeedItem>
+    <type>Flow</type>
+</QuickAction>

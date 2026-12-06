@@ -19,6 +19,7 @@ sf org assign permset --name Brand_Prospector --target-org prospector
 | **Validation rules** | Fit score must be 1-5; "Approved" must name the reviewer; an AI-researched opportunity can't move past Prospecting until its brand research is approved | Data quality and the human-in-the-loop are enforced **inside Salesforce**, so they hold even when someone edits by hand or another tool writes to the org |
 | **Record-triggered Flow** | When an opportunity reaches *Proposal/Price Quote*, the valuation team gets a high-priority task due in two days | The sales-to-valuation handoff happens every time, without anyone remembering to ask |
 | **Permission set** | Read/edit on the research fields, create/edit on Accounts and Opportunities; no delete, no view-all | Least privilege: the integration user and reviewers get exactly what they need. Permission sets, not profile edits, are Salesforce's recommended way to grant access |
+| **More automation** | A before-save Flow that normalises website domains, a scheduled Flow for stale research, and a **Request Brand Research** button (screen flow + Research Request queue) processed by the AI worker | See [AUTOMATION.md](AUTOMATION.md): what each does, which tool to use when, and the pitfalls |
 | **Report** | *Sponsorship Pipeline*: every AI-researched opportunity grouped by stage | Leadership sees the pipeline the agent feeds, in the tool they already use |
 
 ## The integration's calls (see `../src/brand_prospector/salesforce.py`)

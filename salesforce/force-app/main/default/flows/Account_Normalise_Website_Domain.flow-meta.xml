@@ -1,0 +1,63 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>64.0</apiVersion>
+    <description>Before-save: whenever an Account's website is set or changed, store its clean domain (no https://, www. or path) in Website Domain. Runs before the record is saved, so it costs no extra database write, and the domain's uniqueness then blocks duplicate brands typed by hand too.</description>
+    <formulas>
+        <name>Stripped</name>
+        <dataType>String</dataType>
+        <expression>LOWER(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(TRIM({!$Record.Website}), "https://", ""), "http://", ""), "www.", ""))</expression>
+    </formulas>
+    <formulas>
+        <name>CleanDomain</name>
+        <dataType>String</dataType>
+        <expression>IF(FIND("/", {!Stripped}) &gt; 0, LEFT({!Stripped}, FIND("/", {!Stripped}) - 1), {!Stripped})</expression>
+    </formulas>
+    <interviewLabel>Account normalise website domain {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>Account: normalise website domain (before save)</label>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>CanvasMode</name>
+        <value>
+            <stringValue>AUTO_LAYOUT_CANVAS</stringValue>
+        </value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+    <recordUpdates>
+        <name>Set_Domain</name>
+        <label>Set domain</label>
+        <locationX>176</locationX>
+        <locationY>287</locationY>
+        <inputAssignments>
+            <field>Website_Domain__c</field>
+            <value>
+                <elementReference>CleanDomain</elementReference>
+            </value>
+        </inputAssignments>
+        <inputReference>$Record</inputReference>
+    </recordUpdates>
+    <start>
+        <locationX>50</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Set_Domain</targetReference>
+        </connector>
+        <doesRequireRecordChangedToMeetCriteria>true</doesRequireRecordChangedToMeetCriteria>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Website</field>
+            <operator>IsNull</operator>
+            <value>
+                <booleanValue>false</booleanValue>
+            </value>
+        </filters>
+        <object>Account</object>
+        <recordTriggerType>CreateAndUpdate</recordTriggerType>
+        <triggerType>RecordBeforeSave</triggerType>
+    </start>
+    <status>Active</status>
+</Flow>
