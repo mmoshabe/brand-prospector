@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Large_Naming_Rights_Need_Approval</fullName>
+    <active>true</active>
+    <description>A naming-rights deal of $1M or more can't enter Negotiation or be Contracted until a director has approved it.</description>
+    <errorConditionFormula>AND(
+  RecordType.DeveloperName = &quot;Sponsorship&quot;,
+  ISPICKVAL(Partnership_Tier__c, &quot;Naming Rights&quot;),
+  Amount &gt;= 1000000,
+  OR(ISPICKVAL(StageName, &quot;Negotiation&quot;), ISPICKVAL(StageName, &quot;Contracted&quot;)),
+  NOT(ISPICKVAL(Deal_Approval__c, &quot;Approved&quot;))
+)</errorConditionFormula>
+    <errorDisplayField>StageName</errorDisplayField>
+    <errorMessage>Naming-rights deals of $1M or more need director approval before negotiation. Submit the deal for approval first.</errorMessage>
+</ValidationRule>

@@ -6,4 +6,5 @@
     <type>Text</type>
     <length>80</length>
     <required>false</required>
+    <trackHistory>true</trackHistory>
 </CustomField>

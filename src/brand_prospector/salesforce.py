@@ -93,6 +93,11 @@ class Salesforce:
             raise RuntimeError(f"Salesforce {r.request.method} {r.request.url.path} -> {r.status_code}: {r.text[:300]}")
         return r.json() if r.content else None
 
+    def one(self, soql: str) -> str | None:
+        """Id of the first record a query returns, or None."""
+        recs = self._ok(self.http.get(f"{self.base}/query", params={"q": soql + " LIMIT 1"}))["records"]
+        return recs[0]["Id"] if recs else None
+
     def find_account(self, name: str, website: str) -> str | None:
         """Fallback match for records created before Website_Domain__c existed: same name or same website."""
         d = domain(website)
@@ -127,9 +132,16 @@ class Salesforce:
                    "Fit_Score__c": p.fit_score, "Research_Status__c": "Approved", "Reviewed_By__c": reviewer[:80],
                    "Last_Researched__c": date.today().isoformat(),
                    "Research_Sources__c": "\n".join(sources or sorted({s.source_url for s in p.sponsorships}))[:32000]}
-        opportunity = {"Name": f"{p.brand} - {property_name}"[:120], "AccountId": "@{acc.id}", "StageName": "Prospecting",
-                       "CloseDate": (date.today() + timedelta(days=90)).isoformat(), "Property__c": property_name[:120],
+        opportunity = {"Name": f"{p.brand} - {property_name}"[:120], "AccountId": "@{acc.id}", "Property__c": property_name[:120],
                        "Description": p.fit_rationale[:32000]}
+        if not self.one(f"SELECT Id FROM Opportunity WHERE Prospector_Key__c = '{soql_quote(key)}'"):
+            # Only a new deal gets a record type, first stage, close date and price book: a re-sync must never move
+            # a deal the sales team has already progressed back to the start.
+            opportunity.update({"StageName": "Research", "CloseDate": (date.today() + timedelta(days=90)).isoformat()})
+            if rt := self.one("SELECT Id FROM RecordType WHERE SobjectType = 'Opportunity' AND DeveloperName = 'Sponsorship'"):
+                opportunity["RecordTypeId"] = rt
+            if pb := self.one("SELECT Id FROM Pricebook2 WHERE IsStandard = true"):
+                opportunity["Pricebook2Id"] = pb
         v = self.base
         result = self._ok(self.http.post(f"{v}/composite", json={"allOrNone": True, "compositeRequest": [
             {"method": "PATCH", "url": f"{v}/sobjects/Account/Website_Domain__c/{d}", "referenceId": "acc", "body": account},

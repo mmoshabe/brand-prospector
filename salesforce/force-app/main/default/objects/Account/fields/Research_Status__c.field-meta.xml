@@ -15,4 +15,5 @@
             <value><fullName>Not a Fit</fullName><default>false</default><label>Not a Fit</label></value>
         </valueSetDefinition>
     </valueSet>
+    <trackHistory>true</trackHistory>
 </CustomField>

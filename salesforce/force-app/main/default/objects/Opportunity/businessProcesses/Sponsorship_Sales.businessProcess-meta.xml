@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<BusinessProcess xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Sponsorship_Sales</fullName>
+    <description>The sponsorship sales cycle: brand research, outreach, discovery, asset valuation, proposal, negotiation, contract.</description>
+    <isActive>true</isActive>
+    <values>
+        <fullName>Research</fullName>
+    </values>
+    <values>
+        <fullName>Outreach</fullName>
+    </values>
+    <values>
+        <fullName>Discovery Meeting</fullName>
+    </values>
+    <values>
+        <fullName>Valuation</fullName>
+    </values>
+    <values>
+        <fullName>Proposal</fullName>
+    </values>
+    <values>
+        <fullName>Negotiation</fullName>
+    </values>
+    <values>
+        <fullName>Contracted</fullName>
+    </values>
+    <values>
+        <fullName>Lost</fullName>
+    </values>
+</BusinessProcess>

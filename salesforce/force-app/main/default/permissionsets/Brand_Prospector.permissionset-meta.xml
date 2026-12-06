@@ -3,6 +3,41 @@
     <label>Brand Prospector</label>
     <description>Least privilege for the prospecting integration and its reviewers: read and edit the research fields, create and edit Accounts and Opportunities; no delete, no view-all.</description>
     <fieldPermissions>
+        <editable>false</editable>
+        <field>Account.Research_Age_Days__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Account.Research_Fresh__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Account.Open_Sponsorship_Pipeline__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Account.Sponsorship_Deals_Won__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Opportunity.Brand_Fit_Score__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Account.Sponsorship_Categories__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Opportunity.Deal_Approval__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
         <editable>true</editable>
         <field>Account.Website_Domain__c</field>
         <readable>true</readable>
@@ -100,6 +135,10 @@
         <viewAllRecords>false</viewAllRecords>
     </objectPermissions>
     <hasActivationRequired>false</hasActivationRequired>
+    <recordTypeVisibilities>
+        <recordType>Opportunity.Sponsorship</recordType>
+        <visible>true</visible>
+    </recordTypeVisibilities>
     <tabSettings>
         <tab>Research_Request__c</tab>
         <visibility>Visible</visibility>

@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PathAssistant xmlns="http://soap.sforce.com/2006/04/metadata">
+    <active>true</active>
+    <entityName>Opportunity</entityName>
+    <fieldName>StageName</fieldName>
+    <masterLabel>Sponsorship Path</masterLabel>
+    <pathAssistantSteps>
+        <fieldNames>Partnership_Tier__c</fieldNames>
+        <fieldNames>Brand_Fit_Score__c</fieldNames>
+        <info>&lt;p&gt;AI research must be approved on the Account (Research Status = Approved, with a reviewer) before this deal can move on. Check the sources, not just the summary.&lt;/p&gt;</info>
+        <picklistValueName>Research</picklistValueName>
+    </pathAssistantSteps>
+    <pathAssistantSteps>
+        <fieldNames>Partnership_Tier__c</fieldNames>
+        <info>&lt;p&gt;Send the approved draft from the follow-up task. Personalise it; never send a draft that failed its checks.&lt;/p&gt;</info>
+        <picklistValueName>Outreach</picklistValueName>
+    </pathAssistantSteps>
+    <pathAssistantSteps>
+        <fieldNames>Amount</fieldNames>
+        <fieldNames>CloseDate</fieldNames>
+        <info>&lt;p&gt;Learn the brand's objectives, budget cycle and decision makers. Record what they want to achieve, not just what they want to buy.&lt;/p&gt;</info>
+        <picklistValueName>Discovery Meeting</picklistValueName>
+    </pathAssistantSteps>
+    <pathAssistantSteps>
+        <fieldNames>Amount</fieldNames>
+        <info>&lt;p&gt;The valuation team gets a task automatically. Add the assets as products so the amount comes from the price book.&lt;/p&gt;</info>
+        <picklistValueName>Valuation</picklistValueName>
+    </pathAssistantSteps>
+    <pathAssistantSteps>
+        <fieldNames>Amount</fieldNames>
+        <fieldNames>CloseDate</fieldNames>
+        <info>&lt;p&gt;Proposal built from the valued assets. Naming-rights deals of $1M or more need director approval before negotiation.&lt;/p&gt;</info>
+        <picklistValueName>Proposal</picklistValueName>
+    </pathAssistantSteps>
+    <pathAssistantSteps>
+        <fieldNames>Amount</fieldNames>
+        <fieldNames>Deal_Approval__c</fieldNames>
+        <info>&lt;p&gt;Large naming-rights deals can't enter this stage until the approval is granted.&lt;/p&gt;</info>
+        <picklistValueName>Negotiation</picklistValueName>
+    </pathAssistantSteps>
+    <recordTypeName>Sponsorship</recordTypeName>
+</PathAssistant>

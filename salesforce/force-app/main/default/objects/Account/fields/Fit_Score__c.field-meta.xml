@@ -7,4 +7,5 @@
     <precision>1</precision>
     <scale>0</scale>
     <required>false</required>
+    <trackHistory>true</trackHistory>
 </CustomField>

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<RecordType xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Sponsorship</fullName>
+    <active>true</active>
+    <businessProcess>Sponsorship_Sales</businessProcess>
+    <description>Sponsorship and naming-rights deals: their own stages, path and approval rules, separate from any other pipeline.</description>
+    <label>Sponsorship</label>
+    <picklistValues>
+        <picklist>Partnership_Tier__c</picklist>
+        <values>
+            <fullName>Naming Rights</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Founding Partner - Hospitality</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Founding Partner - Technology</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Founding Partner - Mobility</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Community Programme</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+</RecordType>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Research_Fresh__c</fullName><label>Research Fresh</label><type>Checkbox</type>
+    <description>Formula: research exists and is 90 days old or less. Outreach should only use fresh research.</description>
+    <formula>AND(NOT(ISBLANK(Last_Researched__c)), TODAY() - Last_Researched__c &lt;= 90)</formula>
+</CustomField>

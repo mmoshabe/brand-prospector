@@ -5,3 +5,4 @@ runs/*.jsonl
 runs/profiles/
 salesforce/.sf/
 salesforce/.sfdx/
+.retrieve/

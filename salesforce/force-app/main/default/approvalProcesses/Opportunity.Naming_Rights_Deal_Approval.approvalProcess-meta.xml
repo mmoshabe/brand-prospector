@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ApprovalProcess xmlns="http://soap.sforce.com/2006/04/metadata">
+    <active>true</active>
+    <allowRecall>true</allowRecall>
+    <allowedSubmitters>
+        <type>owner</type>
+    </allowedSubmitters>
+    <approvalPageFields>
+        <field>Name</field>
+        <field>Owner</field>
+        <field>Amount</field>
+        <field>Partnership_Tier__c</field>
+        <field>Brand_Fit_Score__c</field>
+        <field>CloseDate</field>
+    </approvalPageFields>
+    <approvalStep>
+        <allowDelegate>false</allowDelegate>
+        <assignedApprover>
+            <approver>
+                <type>adhoc</type>
+            </approver>
+            <whenMultipleApprovers>FirstResponse</whenMultipleApprovers>
+        </assignedApprover>
+        <description>The submitter chooses the director (finance and operations or CEO) who signs off.</description>
+        <label>Director sign-off</label>
+        <name>Director_Sign_Off</name>
+    </approvalStep>
+    <description>Naming-rights deals of $1M or more need a director's sign-off before negotiation: they commit the property for years.</description>
+    <entryCriteria>
+        <formula>AND(RecordType.DeveloperName = &quot;Sponsorship&quot;, ISPICKVAL(Partnership_Tier__c, &quot;Naming Rights&quot;), Amount &gt;= 1000000)</formula>
+    </entryCriteria>
+    <finalApprovalActions>
+        <action>
+            <name>Deal_Approval_Approved</name>
+            <type>FieldUpdate</type>
+        </action>
+    </finalApprovalActions>
+    <finalApprovalRecordLock>false</finalApprovalRecordLock>
+    <finalRejectionActions>
+        <action>
+            <name>Deal_Approval_Rejected</name>
+            <type>FieldUpdate</type>
+        </action>
+    </finalRejectionActions>
+    <finalRejectionRecordLock>false</finalRejectionRecordLock>
+    <initialSubmissionActions>
+        <action>
+            <name>Deal_Approval_Pending</name>
+            <type>FieldUpdate</type>
+        </action>
+    </initialSubmissionActions>
+    <label>Naming rights deal approval</label>
+    <recordEditability>AdminOnly</recordEditability>
+    <showApprovalHistory>true</showApprovalHistory>
+</ApprovalProcess>

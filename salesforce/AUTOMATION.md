@@ -9,7 +9,8 @@
 | 3 | Account: stale research reminder | **Scheduled** Flow | Daily, 06:00 UTC | Approved research that turns 90 days old today gets a "refresh before outreach" task | Deployed; first run 7 Dec 2026 |
 | 4 | Request Brand Research | **Screen** Flow behind a quick action on Account | A salesperson clicks the button | Asks for brand and property, queues a Research Request | Button live on the Account page |
 | 5 | Research worker | **External** integration (Python, REST API) | Run on a schedule or by hand | Claims new requests, researches the brand with Claude (or reuses research under 30 days old at no cost), writes the result back, sets the Account to Researched, gives the requester a review task | Request processed end to end |
-| 6 | Validation rules | Declarative rules | Every save, by anyone or anything | Fit score 1-5; approval must name a reviewer; an AI-researched deal can't pass Prospecting without approved research | All three blocked bad saves |
+| 6 | Naming rights deal approval | **Approval process** with field updates | Owner submits a naming-rights deal of $1M or more | Director (chosen by the submitter) approves or rejects; Deal Approval goes Pending → Approved / Rejected; a validation rule keeps the deal out of Negotiation until Approved | Submitted, approved, then allowed to progress |
+| 7 | Validation rules | Declarative rules | Every save, by anyone or anything | Fit score 1-5; approval must name a reviewer; an AI-researched deal can't pass Prospecting without approved research | All three blocked bad saves |
 
 Together: **the salesperson asks in Salesforce, AI does the research, code checks it, a person approves in Salesforce, and the rules make the approval impossible to skip.**
 
@@ -22,7 +23,7 @@ Together: **the salesperson asks in Salesforce, AI does the research, code check
 | Something on a timetable (daily checks, reminders) | **Scheduled Flow**, or a scheduled path on a record-triggered flow ("3 days after close date") | No one has to remember |
 | Guide a user through steps, collect input | **Screen Flow**, launched from a button (quick action), a page or a utility bar | Consistent process, no training needed |
 | Stop bad data at the door | **Validation rule** | Applies to every user, import and integration, with a clear message |
-| Formal sign-off (discounts, contracts) | **Approval process** (or Flow approvals) | Routing, recall, audit history built in |
+| Formal sign-off (discounts, contracts) | **Approval process** (or Flow approvals) | Routing, recall, audit history built in; used here for large naming-rights deals |
 | Complex logic, heavy volumes, callouts mid-transaction, things Flow can't express | **Apex** (trigger or class), with test classes | Code is more powerful but needs a developer and 75% test coverage to reach production |
 | AI work, or anything that runs long | **Outside Salesforce**, calling the REST API, triggered by a queue record, a Platform Event or Change Data Capture | Salesforce transactions have strict time and resource limits; an external worker isn't bound by them |
 

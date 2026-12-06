@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Research_Age_Days__c</fullName><label>Research Age (days)</label><type>Number</type>
+    <description>Formula: days since the brand was last researched.</description>
+    <formula>IF(ISBLANK(Last_Researched__c), NULL, TODAY() - Last_Researched__c)</formula>
+    <formulaTreatBlanksAs>BlankAsBlank</formulaTreatBlanksAs><precision>18</precision><scale>0</scale>
+</CustomField>

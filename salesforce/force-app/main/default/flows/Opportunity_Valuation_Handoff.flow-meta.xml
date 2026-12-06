@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='UTF-8'?>
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
     <apiVersion>64.0</apiVersion>
-    <description>When a sponsorship opportunity reaches Proposal/Price Quote, the valuation team gets a task to value the assets, so sales doesn't have to remember to ask.</description>
+    <description>When an opportunity reaches Valuation (sponsorship process) or Proposal/Price Quote (standard process), the valuation team gets a task to value the assets, so sales doesn't have to remember to ask.</description>
     <formulas>
         <name>DueInTwoDays</name>
         <dataType>Date</dataType>
@@ -78,7 +78,14 @@
             <targetReference>Create_Valuation_Task</targetReference>
         </connector>
         <doesRequireRecordChangedToMeetCriteria>true</doesRequireRecordChangedToMeetCriteria>
-        <filterLogic>and</filterLogic>
+        <filterLogic>or</filterLogic>
+        <filters>
+            <field>StageName</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Valuation</stringValue>
+            </value>
+        </filters>
         <filters>
             <field>StageName</field>
             <operator>EqualTo</operator>

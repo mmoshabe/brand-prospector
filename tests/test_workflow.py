@@ -108,7 +108,14 @@ def fake_salesforce(by_domain=None, legacy=None, opp_exists=False):
             return httpx.Response(200, json=[{"version": "61.0", "url": "/services/data/v61.0"}, {"version": "66.0", "url": "/services/data/v66.0"}])
         if req.url.path.endswith("/query"):
             q = req.url.params["q"]
-            hit = by_domain if "Website_Domain__c =" in q else legacy
+            if "FROM RecordType" in q:
+                hit = "012SPONSOR"
+            elif "FROM Pricebook2" in q:
+                hit = "01sSTD"
+            elif "Prospector_Key__c =" in q:
+                hit = "006OPP" if opp_exists else None
+            else:
+                hit = by_domain if "Website_Domain__c =" in q else legacy
             return httpx.Response(200, json={"records": [{"Id": hit}] if hit else []})
         if req.method == "PATCH" and "/sobjects/Account/" in req.url.path:
             return httpx.Response(204)
@@ -134,7 +141,8 @@ def test_new_brand_upserts_account_and_opportunity_in_one_composite_call():
     assert comp["allOrNone"] and acc["url"].endswith("/Account/Website_Domain__c/brand.example.com")
     assert acc["body"]["Research_Status__c"] == "Approved" and acc["body"]["Reviewed_By__c"] == "Mosh"
     assert opp["url"].endswith("/Opportunity/Prospector_Key__c/brand.example.com--durban-coastal-arena")
-    assert opp["body"]["AccountId"] == "@{acc.id}" and opp["body"]["StageName"] == "Prospecting"
+    assert opp["body"]["AccountId"] == "@{acc.id}" and opp["body"]["StageName"] == "Research"
+    assert opp["body"]["RecordTypeId"] == "012SPONSOR" and opp["body"]["Pricebook2Id"] == "01sSTD"
     task = next(b for m, p, _, b in seen if p.endswith("/Task"))
     assert task["WhatId"] == "006OPP" and URL_A in task["Description"]
 
@@ -144,6 +152,8 @@ def test_resync_updates_and_adds_no_second_task():
     ids = sf.sync(good_profile(), "Durban Coastal Arena", "Mosh")
     assert ids["account_id"] == "001OLD" and not ids["account_created"] and not ids["opportunity_created"] and ids["task_id"] is None
     assert not any(p.endswith("/Task") for _, p, _, _ in seen)
+    opp = next(b for m, p, _, b in seen if p.endswith("/composite"))["compositeRequest"][1]["body"]
+    assert "StageName" not in opp and "RecordTypeId" not in opp  # a progressed deal is never reset
 
 
 def test_record_created_before_the_domain_field_is_adopted_not_duplicated():

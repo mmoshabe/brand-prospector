@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Sponsorship_Categories__c</fullName><label>Sponsorship Categories</label><type>MultiselectPicklist</type><visibleLines>4</visibleLines>
+    <description>Where the brand already sponsors: helps match brands to properties and spot category conflicts.</description>
+    <valueSet><restricted>true</restricted><valueSetDefinition><sorted>false</sorted><value><fullName>Football</fullName><default>false</default><label>Football</label></value><value><fullName>Rugby</fullName><default>false</default><label>Rugby</label></value><value><fullName>Cricket</fullName><default>false</default><label>Cricket</label></value><value><fullName>Motorsport</fullName><default>false</default><label>Motorsport</label></value><value><fullName>Horse Racing</fullName><default>false</default><label>Horse Racing</label></value><value><fullName>Athletics</fullName><default>false</default><label>Athletics</label></value><value><fullName>Music and Events</fullName><default>false</default><label>Music and Events</label></value><value><fullName>Esports</fullName><default>false</default><label>Esports</label></value><value><fullName>Community and Youth</fullName><default>false</default><label>Community and Youth</label></value></valueSetDefinition></valueSet>
+</CustomField>

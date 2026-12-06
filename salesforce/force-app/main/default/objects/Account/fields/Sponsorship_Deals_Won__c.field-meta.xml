@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Sponsorship_Deals_Won__c</fullName><label>Sponsorship Deals Won</label><type>Summary</type>
+    <description>Roll-up: number of this brand's won opportunities.</description>
+    <summaryForeignKey>Opportunity.AccountId</summaryForeignKey><summaryOperation>count</summaryOperation>
+    <summaryFilterItems><field>Opportunity.IsWon</field><operation>equals</operation><value>True</value></summaryFilterItems>
+</CustomField>
