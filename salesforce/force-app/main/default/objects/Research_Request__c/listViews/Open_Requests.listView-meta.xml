@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ListView xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Open_Requests</fullName>
+    <columns>NAME</columns>
+    <columns>Brand__c</columns>
+    <columns>Property__c</columns>
+    <columns>Status__c</columns>
+    <columns>Fit_Score__c</columns>
+    <columns>Cost_USD__c</columns>
+    <columns>CREATED_DATE</columns>
+    <filterScope>Everything</filterScope>
+    <filters>
+        <field>Status__c</field>
+        <operation>notEqual</operation>
+        <value>Ready for Review,Failed</value>
+    </filters>
+    <label>Open research requests</label>
+</ListView>

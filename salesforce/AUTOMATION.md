@@ -6,7 +6,7 @@
 |---|---|---|---|---|---|
 | 1 | Account: normalise website domain | Record-triggered Flow, **before save** | Account created, or website changed | Turns `https://www.Brand.co.za/about` into `brand.co.za` in Website Domain. The field is unique, so a second account for the same brand is refused, even when typed by hand | Messy URL normalised; duplicate blocked |
 | 2 | Opportunity: valuation handoff | Record-triggered Flow, **after save** | Stage becomes Proposal/Price Quote | Creates a high-priority task for the valuation team, due in two days | Task created |
-| 3 | Account: stale research reminder | **Scheduled** Flow | Daily, 06:00 UTC | Approved research that turns 90 days old today gets a "refresh before outreach" task | Deployed; first run 7 Dec 2026 |
+| 3 | Account: stale research reminder | **Scheduled** Flow | Daily, 06:00 in the org's time zone (US Pacific here) | Approved research that turns 90 days old today gets a "refresh before outreach" task | Deployed and scheduled (CronTrigger waiting); a schedule's start time is read in the org's time zone, not UTC |
 | 4 | Request Brand Research | **Screen** Flow behind a quick action on Account | A salesperson clicks the button | Asks for brand and property, queues a Research Request | Button live on the Account page |
 | 5 | Research worker | **External** integration (Python, REST API) | Run on a schedule or by hand | Claims new requests, researches the brand with Claude (or reuses research under 30 days old at no cost), writes the result back, sets the Account to Researched, gives the requester a review task | Request processed end to end |
 | 6 | Naming rights deal approval | **Approval process** with field updates | Owner submits a naming-rights deal of $1M or more | Director (chosen by the submitter) approves or rejects; Deal Approval goes Pending → Approved / Rejected; a validation rule keeps the deal out of Negotiation until Approved | Submitted, approved, then allowed to progress |
@@ -46,3 +46,18 @@ an older org should list any that remain.
   composite request, and the worker processes a capped number of requests per run.
 - **Failures mustn't be silent.** The worker marks a request Failed with the error, never leaving it stuck In Progress,
   and a request queue is itself a reportable record of every AI job, its status and its cost.
+
+## Connecting Salesforce to Make, Zapier and n8n
+
+All three have native Salesforce modules, which is often the right tool for a small team with no developers:
+
+| Need | Native module pattern | Notes |
+|---|---|---|
+| React to new or changed records | Trigger / "watch" on new or updated records of an object (most poll on a schedule) | Polling has a delay and uses API calls; for real-time, a Flow can send an outbound message or call a webhook |
+| Write data | Create, update, **upsert** (on an external ID) and delete record | Prefer upsert on an external ID: retries can't create duplicates |
+| Look things up | Search / find record, or a SOQL query | Always search before create when there's no external ID |
+| Authentication | OAuth through a connected app (or External Client App), authorised by a dedicated integration user | Give the integration user a permission set with only what the scenario needs, and one owner per record, so changes are traceable |
+
+The research worker here could run from n8n instead of a script: an n8n Salesforce trigger on new Research
+Requests starts the research, and Salesforce nodes write the result back. The rules (validation, approval, duplicates)
+still hold, because they live in Salesforce, not in the automation tool.

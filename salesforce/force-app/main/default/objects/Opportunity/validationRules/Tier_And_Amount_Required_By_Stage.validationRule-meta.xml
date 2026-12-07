@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Tier_And_Amount_Required_By_Stage</fullName>
+    <active>true</active>
+    <description>Required at the right moment, not on day one: a sponsorship deal needs its partnership tier from Discovery Meeting, and an amount (from products) from Proposal. Forecasts can then be trusted.</description>
+    <errorConditionFormula>AND(
+  RecordType.DeveloperName = &quot;Sponsorship&quot;,
+  OR(
+    AND(ISBLANK(TEXT(Partnership_Tier__c)),
+        OR(ISPICKVAL(StageName, &quot;Discovery Meeting&quot;), ISPICKVAL(StageName, &quot;Valuation&quot;), ISPICKVAL(StageName, &quot;Proposal&quot;),
+           ISPICKVAL(StageName, &quot;Negotiation&quot;), ISPICKVAL(StageName, &quot;Contracted&quot;))),
+    AND(OR(ISBLANK(Amount), Amount = 0),
+        OR(ISPICKVAL(StageName, &quot;Proposal&quot;), ISPICKVAL(StageName, &quot;Negotiation&quot;), ISPICKVAL(StageName, &quot;Contracted&quot;)))
+  )
+)</errorConditionFormula>
+    <errorMessage>Set the Partnership Tier from Discovery Meeting onwards, and add products (so the deal has an amount) before Proposal.</errorMessage>
+</ValidationRule>

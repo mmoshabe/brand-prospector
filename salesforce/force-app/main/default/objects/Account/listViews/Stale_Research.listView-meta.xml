@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ListView xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Stale_Research</fullName>
+    <columns>ACCOUNT.NAME</columns>
+    <columns>Research_Status__c</columns>
+    <columns>Last_Researched__c</columns>
+    <columns>Research_Age_Days__c</columns>
+    <columns>CORE.USERS.ALIAS</columns>
+    <filterScope>Everything</filterScope>
+    <filters>
+        <field>Research_Fresh__c</field>
+        <operation>equals</operation>
+        <value>0</value>
+    </filters>
+    <filters>
+        <field>Research_Status__c</field>
+        <operation>equals</operation>
+        <value>Approved</value>
+    </filters>
+    <label>Approved research older than 90 days</label>
+</ListView>
