@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Last_Outreach__c</fullName><label>Last Outreach</label><description>Last draft, email or reply on this brand, kept by the outreach workflows. A claim lapses after 60 days without activity.</description><type>Date</type><required>false</required>
+</CustomField>

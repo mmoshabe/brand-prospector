@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Sales_Rep__c</fullName><label>Sales Rep</label><description>The one salesperson working this brand. Demo stand-in for the record owner, so two fictional reps can share one Developer Edition user.</description><type>Picklist</type>
+    <required>false</required><trackHistory>true</trackHistory>
+    <valueSet><restricted>true</restricted><valueSetDefinition><sorted>false</sorted><value><fullName>Sam</fullName><default>false</default><label>Sam</label></value><value><fullName>Priya</fullName><default>false</default><label>Priya</label></value><value><fullName>Mosh</fullName><default>false</default><label>Mosh</label></value></valueSetDefinition></valueSet>
+</CustomField>

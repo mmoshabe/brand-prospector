@@ -76,6 +76,10 @@
             </layoutItems>
             <layoutItems>
                 <behavior>Edit</behavior>
+                <field>Draft_Status__c</field>
+            </layoutItems>
+            <layoutItems>
+                <behavior>Edit</behavior>
                 <field>Partnership_Tier__c</field>
             </layoutItems>
             <layoutItems>

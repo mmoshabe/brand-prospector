@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Lead_Angle__c</fullName><label>Lead Angle</label><description>The signal the email opened with (us_expansion, ipo, funding...): used to see which openings get replies.</description><type>Text</type><length>50</length><required>false</required>
+</CustomField>

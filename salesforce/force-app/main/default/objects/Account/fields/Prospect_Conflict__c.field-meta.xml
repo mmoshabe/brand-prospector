@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Prospect_Conflict__c</fullName><label>Prospect Conflict</label><description>Set when the brand clashes with an existing partner category. A brand with a conflict cannot be claimed.</description><type>Text</type><length>255</length><required>false</required>
+</CustomField>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<QuickAction xmlns="http://soap.sforce.com/2006/04/metadata">
+    <label>Claim Brand</label>
+    <description>Take ownership of a prospect brand and request an AI first-email draft. Stops a second rep approaching the same brand.</description>
+    <flowDefinition>Claim_Brand</flowDefinition>
+    <optionsCreateFeedItem>false</optionsCreateFeedItem>
+    <type>Flow</type>
+</QuickAction>

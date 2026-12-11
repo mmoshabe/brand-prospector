@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ListView xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Free_To_Claim</fullName>
+    <columns>ACCOUNT.NAME</columns><columns>Prospect_Score__c</columns><columns>Prospect_Signals__c</columns><columns>Sales_Rep__c</columns>
+    <filterScope>Everything</filterScope>
+    <filters><field>Prospect_Score__c</field><operation>greaterOrEqual</operation><value>5</value></filters>
+    <filters><field>Sales_Rep__c</field><operation>equals</operation></filters>
+    <filters><field>Prospect_Conflict__c</field><operation>equals</operation></filters>
+    <label>Prospects free to claim</label>
+</ListView>

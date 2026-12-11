@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>No_Claim_With_Conflict</fullName>
+    <active>true</active>
+    <description>A brand that clashes with an existing partner category can't be claimed for outreach.</description>
+    <errorConditionFormula>AND(ISCHANGED(Sales_Rep__c), NOT(ISBLANK(TEXT(Sales_Rep__c))), NOT(ISBLANK(Prospect_Conflict__c)))</errorConditionFormula>
+    <errorDisplayField>Sales_Rep__c</errorDisplayField>
+    <errorMessage>This brand clashes with an existing partner. Talk to the partnerships lead first.</errorMessage>
+</ValidationRule>

@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Email_Key__c</fullName><label>Email Key</label><description>Lower-case email, unique: lets imports upsert so the same executive is never stored twice, whoever exported them.</description><type>Text</type><length>255</length><externalId>true</externalId><unique>true</unique><caseSensitive>false</caseSensitive><required>false</required>
+</CustomField>

@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Claimed_On__c</fullName><label>Claimed On</label><description>When the current sales rep claimed the brand.</description><type>Date</type><required>false</required>
+</CustomField>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>One_Rep_Per_Brand</fullName>
+    <active>true</active>
+    <description>A brand another rep worked in the last 60 days can't be taken over, whoever or whatever makes the change (button, import or integration).</description>
+    <errorConditionFormula>AND(
+  ISCHANGED(Sales_Rep__c),
+  NOT(ISBLANK(TEXT(PRIORVALUE(Sales_Rep__c)))),
+  NOT(ISBLANK(TEXT(Sales_Rep__c))),
+  TODAY() - BLANKVALUE(PRIORVALUE(Last_Outreach__c), PRIORVALUE(Claimed_On__c)) &lt; 60
+)</errorConditionFormula>
+    <errorDisplayField>Sales_Rep__c</errorDisplayField>
+    <errorMessage>Another rep has worked this brand in the last 60 days. Ask them before taking it over.</errorMessage>
+</ValidationRule>

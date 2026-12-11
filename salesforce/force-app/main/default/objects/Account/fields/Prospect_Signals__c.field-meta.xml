@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Prospect_Signals__c</fullName><label>Prospect Signals</label><description>Why the brand was shortlisted: each signal with its source URL, written by the discovery workflow.</description><type>LongTextArea</type><length>32768</length><visibleLines>8</visibleLines>
+</CustomField>

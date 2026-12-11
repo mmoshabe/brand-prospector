@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ListView xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Claimed_Brands</fullName>
+    <columns>ACCOUNT.NAME</columns><columns>Sales_Rep__c</columns><columns>Claimed_On__c</columns><columns>Last_Outreach__c</columns><columns>Prospect_Score__c</columns>
+    <filterScope>Everything</filterScope>
+    <filters><field>Sales_Rep__c</field><operation>notEqual</operation></filters>
+    <label>Claimed brands (who is working what)</label>
+</ListView>
