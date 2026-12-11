@@ -36,6 +36,10 @@ proposals to the valuation team, a least-privilege permission set, and a pipelin
 and Opportunity in one all-or-nothing composite request. Salespeople can also request research from a button on any
 Account; the worker picks the request up and returns the result to Salesforce for review ([AUTOMATION.md](salesforce/AUTOMATION.md)).
 
+The same org also powers [outreach-hub](https://github.com/mmoshabe/outreach-hub), the team version: a **Claim Brand**
+button with one-rep-per-brand rules, and n8n workflows that discover brands, import decision-makers, draft first
+emails into the rep's mailbox and record every reply outcome in Salesforce.
+
 ## Running it
 
 ```bash
