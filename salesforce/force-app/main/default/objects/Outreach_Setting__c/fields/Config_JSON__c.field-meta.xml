@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Config_JSON__c</fullName>
+    <description>Settings as JSON: signals, shortlist_min_score, decision_maker_titles, property (summary, ask, existing_partner_categories), discovery (brands, max_searches), drafts_per_run.</description>
+    <label>Settings (JSON)</label>
+    <length>131072</length>
+    <type>LongTextArea</type>
+    <visibleLines>20</visibleLines>
+</CustomField>

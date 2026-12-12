@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Updated_By_Name__c</fullName>
+    <description>Who last saved the settings in the outreach portal.</description>
+    <label>Updated By (portal)</label>
+    <length>80</length>
+    <type>Text</type>
+    <trackHistory>true</trackHistory>
+</CustomField>

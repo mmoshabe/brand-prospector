@@ -3,6 +3,16 @@
     <label>Brand Prospector</label>
     <description>Least privilege for the prospecting integration and its reviewers: read and edit the research fields, create and edit Accounts and Opportunities; no delete, no view-all.</description>
     <fieldPermissions>
+        <editable>true</editable>
+        <field>Outreach_Setting__c.Config_JSON__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Outreach_Setting__c.Updated_By_Name__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
         <editable>false</editable>
         <field>Account.Research_Age_Days__c</field>
         <readable>true</readable>
@@ -167,6 +177,15 @@
         <field>Activity.Lead_Angle__c</field>
         <readable>true</readable>
     </fieldPermissions>
+    <objectPermissions>
+        <allowCreate>true</allowCreate>
+        <allowDelete>false</allowDelete>
+        <allowEdit>true</allowEdit>
+        <allowRead>true</allowRead>
+        <modifyAllRecords>false</modifyAllRecords>
+        <object>Outreach_Setting__c</object>
+        <viewAllRecords>false</viewAllRecords>
+    </objectPermissions>
     <objectPermissions>
         <allowCreate>true</allowCreate>
         <allowDelete>false</allowDelete>

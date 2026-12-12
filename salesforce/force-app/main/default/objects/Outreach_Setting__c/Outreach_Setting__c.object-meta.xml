@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <deploymentStatus>Deployed</deploymentStatus>
+    <description>The team's shared outreach settings (targeting signals and weights, shortlist score, decision-maker titles, property pitch). Edited in the outreach portal; read by every n8n workflow at the start of each run. One record, named "default".</description>
+    <enableActivities>false</enableActivities>
+    <enableHistory>true</enableHistory>
+    <enableReports>false</enableReports>
+    <enableSearch>false</enableSearch>
+    <label>Outreach Setting</label>
+    <nameField>
+        <label>Setting Name</label>
+        <type>Text</type>
+    </nameField>
+    <pluralLabel>Outreach Settings</pluralLabel>
+    <sharingModel>ReadWrite</sharingModel>
+</CustomObject>
