@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <deploymentStatus>Deployed</deploymentStatus>
+    <description>What a brand told us it wants (regions, sports, timing), captured from replies and notes, so it can be reused when a matching client arrives. Holds no deal terms.</description>
+    <enableActivities>false</enableActivities>
+    <enableHistory>true</enableHistory>
+    <enableReports>true</enableReports>
+    <enableSearch>true</enableSearch>
+    <label>Brand Insight</label>
+    <nameField><displayFormat>INS-{0000}</displayFormat><label>Insight</label><type>AutoNumber</type></nameField>
+    <pluralLabel>Brand Insights</pluralLabel>
+    <sharingModel>ControlledByParent</sharingModel>
+</CustomObject>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Contact__c</fullName>
+    <label>Person</label>
+    <description>Who said it.</description>
+    <type>Lookup</type>
+    <referenceTo>Contact</referenceTo>
+    <relationshipLabel>Brand Insights</relationshipLabel>
+    <relationshipName>Brand_Insights</relationshipName>
+    <deleteConstraint>SetNull</deleteConstraint>
+</CustomField>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Timing__c</fullName>
+    <label>Timing</label>
+    <description>When the brand said it would be ready, e.g. "next fiscal year".</description>
+    <length>255</length>
+    <type>Text</type>
+</CustomField>

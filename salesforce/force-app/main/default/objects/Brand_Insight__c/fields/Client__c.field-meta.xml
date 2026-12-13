@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Client__c</fullName>
+    <label>Learned While Pitching</label>
+    <description>The client being pitched when we learned this (hidden from other reps if that client is confidential).</description>
+    <type>Lookup</type>
+    <referenceTo>Client__c</referenceTo>
+    <relationshipLabel>Insights Learned</relationshipLabel>
+    <relationshipName>Insights_Learned</relationshipName>
+    <deleteConstraint>SetNull</deleteConstraint>
+</CustomField>

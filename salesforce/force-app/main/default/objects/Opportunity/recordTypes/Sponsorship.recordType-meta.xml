@@ -6,6 +6,29 @@
     <description>Sponsorship and naming-rights deals: their own stages, path and approval rules, separate from any other pipeline.</description>
     <label>Sponsorship</label>
     <picklistValues>
+        <picklist>Draft_Status__c</picklist>
+        <values>
+            <fullName>Requested</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Drafted</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Needs Fix</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>In Conversation</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Failed</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
         <picklist>Partnership_Tier__c</picklist>
         <values>
             <fullName>Naming Rights</fullName>

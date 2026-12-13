@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Region__c</fullName>
+    <label>Region</label>
+    <description>Where the client plays and is followed, e.g. "Turkey, Europe". Used to match brands that said they want this region.</description>
+    <length>255</length>
+    <type>Text</type>
+</CustomField>
