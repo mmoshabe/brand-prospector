@@ -4,5 +4,5 @@
     <label>Sales Rep</label>
     <description>The rep who runs outreach for this client.</description>
     <type>Picklist</type>
-    <valueSet><restricted>true</restricted><valueSetDefinition><sorted>false</sorted><value><fullName>Sam</fullName><default>false</default><label>Sam</label></value><value><fullName>Priya</fullName><default>false</default><label>Priya</label></value><value><fullName>Mosh</fullName><default>false</default><label>Mosh</label></value></valueSetDefinition></valueSet>
+    <valueSet><restricted>false</restricted><valueSetDefinition><sorted>false</sorted><value><fullName>Sam</fullName><default>false</default><label>Sam</label></value><value><fullName>Priya</fullName><default>false</default><label>Priya</label></value><value><fullName>Mosh</fullName><default>false</default><label>Mosh</label></value></valueSetDefinition></valueSet>
 </CustomField>
