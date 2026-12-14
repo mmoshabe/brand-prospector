@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Changed_By__c</fullName>
+    <label>Last Changed By</label>
+    <description>Who last changed this record in the outreach portal or which automation did. Salesforce's own Last Modified By is always the integration user.</description>
+    <type>Text</type>
+    <length>80</length>
+    <required>false</required>
+</CustomField>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Added_By__c</fullName>
+    <label>Added By</label>
+    <description>Who added this record: a team member in the outreach portal (or "via Claude"), or the automation that created it. Salesforce's own Created By is always the integration user.</description>
+    <type>Text</type>
+    <length>80</length>
+    <required>false</required>
+</CustomField>
